@@ -1,0 +1,3 @@
+ALTER TABLE tasks_lab
+ADD COLUMN priority INTEGER DEFAULT 1;
+
