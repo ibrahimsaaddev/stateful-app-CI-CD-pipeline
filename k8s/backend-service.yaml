@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: task-manager-api-service
+  namespace: task-manager
+spec:
+  type: ClusterIP
+  selector:
+    app: task-manager-api
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 5500

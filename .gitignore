@@ -1,0 +1,13 @@
+# Environment variables
+app/.env
+
+# Python
+app/.venv/
+__pycache__/
+*.pyc
+
+# Database backups
+*.sql
+
+# Kubernetes secrets
+k8s/postgres-secret.yaml

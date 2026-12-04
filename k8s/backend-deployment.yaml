@@ -1,0 +1,91 @@
+
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: task-manager-api
+  namespace: task-manager
+  labels:
+    app: task-manager-api
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: task-manager-api
+
+  template:
+    metadata:
+      labels:
+        app: task-manager-api
+
+    spec:
+      containers:
+        - name: task-manager-api
+          image: task-manager-api:v5
+          imagePullPolicy: Never
+
+          ports:
+            - containerPort: 5500
+
+          startupProbe:
+            httpGet:
+              path: /live
+              port: 5500
+            periodSeconds: 5
+            failureThreshold: 30
+
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: 5500
+            periodSeconds: 10
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5500
+            periodSeconds: 5
+            failureThreshold: 3
+
+          env:
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: postgres-config
+                  key: DB_HOST
+
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: postgres-config
+                  key: DB_PORT
+
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: postgres-config
+                  key: DB_NAME
+
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: DB_USER
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: DB_PASSWORD
+
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"

@@ -1,0 +1,73 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-backup
+  namespace: task-manager
+
+spec:
+  schedule: "0 2 * * *"
+
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+
+          containers:
+            - name: postgres-backup
+              image: postgres:17
+
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -e
+
+                  BACKUP_FILE="/backups/backup-$(date +%Y%m%d-%H%M%S).sql"
+
+                  echo "Starting PostgreSQL backup..."
+
+                  pg_dump \
+                  -h postgres-service \
+                  -p 5432 \
+                  -U "$POSTGRES_USER" \
+                  -d "$POSTGRES_DB" \
+                  -f "$BACKUP_FILE"
+
+                  echo "Backup completed: $BACKUP_FILE"
+
+                  echo "Removing old backups..."
+
+                  ls -1t /backups/backup-*.sql | tail -n +8 | xargs -r rm --
+
+                  echo "Retention cleanup completed."
+              env:
+                - name: POSTGRES_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-secret
+                      key: POSTGRES_USER
+
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-secret
+                      key: POSTGRES_PASSWORD
+
+                - name: POSTGRES_DB
+                  valueFrom:
+                    configMapKeyRef:
+                      name: postgres-config
+                      key: POSTGRES_DB
+
+              volumeMounts:
+                - name: backup-storage
+                  mountPath: /backups
+
+          volumes:
+            - name: backup-storage
+              persistentVolumeClaim:
+                claimName: postgres-backup-pvc
