@@ -1,0 +1,3 @@
+ALTER TABLE tasks_lab
+ADD COLUMN invalid_column THIS_IS_NOT_A_VALID_TYPE;
+
