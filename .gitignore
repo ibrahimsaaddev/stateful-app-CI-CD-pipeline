@@ -11,3 +11,8 @@ __pycache__/
 
 # Kubernetes secrets
 k8s/postgres-secret.yaml
+
+# Allow Flyway migration files
+!database/
+!database/migrations/
+!database/migrations/*.sql

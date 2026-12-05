@@ -1,0 +1,27 @@
+name: Self-Hosted Runner Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  runner-test:
+    runs-on: self-hosted
+
+    steps:
+      - name: Identify Runner
+        run: |
+          echo "Hello from Self-hosted Runner!"
+          echo "Hostname: $(hostname)"
+          echo "User: $(whoami)"
+          echo "Working Directory: $(pwd)"
+
+      - name: Check System Resources
+        run: |
+          echo "Memory:"
+          free -h
+
+          echo "Disk:"
+          df -h /
