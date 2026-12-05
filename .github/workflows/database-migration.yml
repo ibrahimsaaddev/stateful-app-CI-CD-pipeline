@@ -1,0 +1,50 @@
+name: Database Migration Pipeline
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'database/migrations/**'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database-migration:
+    runs-on: self-hosted
+
+    env:
+      FLYWAY_URL: jdbc:postgresql://127.0.0.1:5433/task_manager_migrations_lab
+      FLYWAY_USER: ${{ secrets.FLYWAY_USER }}
+      FLYWAY_PASSWORD: ${{ secrets.FLYWAY_PASSWORD }}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Docker
+        run: docker version
+
+      - name: Validate Migrations
+        run: |
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE/database/migrations:/flyway/sql:ro" \
+            -e FLYWAY_URL \
+            -e FLYWAY_USER \
+            -e FLYWAY_PASSWORD \
+            -e FLYWAY_LOCATIONS \
+            flyway/flyway:13.13.0 validate
+
+      - name: Apply Migrations
+        run: |
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE/database/migrations:/flyway/sql:ro" \
+            -e FLYWAY_URL \
+            -e FLYWAY_USER \
+            -e FLYWAY_PASSWORD \
+            -e FLYWAY_LOCATIONS \
+            flyway/flyway:13.13.0 migrate
