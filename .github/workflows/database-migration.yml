@@ -37,7 +37,7 @@ jobs:
             -e FLYWAY_USER \
             -e FLYWAY_PASSWORD \
             -e FLYWAY_LOCATIONS \
-            flyway/flyway:13.13.0 validate
+            flyway/flyway:13.13.0 validate -ignoreMigrationPatterns='*:pending'
 
       - name: Apply Migrations
         run: |
